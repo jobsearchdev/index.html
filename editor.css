@@ -12,3 +12,4 @@
 .button-danger:hover{border-color:#ff7188;color:#ff9aab}.field-card .bilingual-row textarea{min-height:60px}
 @media(max-width:760px){.bilingual-row{grid-template-columns:1fr}.image-field{flex-direction:column;align-items:flex-start}}
 .field-group{display:grid;gap:14px}.field-group[hidden]{display:none}
+.case-images-editor{display:grid;gap:12px;margin:10px 0 12px}.case-image-row{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start;border:1px solid var(--line);padding:10px}.case-image-row .image-preview{width:120px;height:120px;object-fit:cover}.case-image-fields .item-field{margin:0 0 8px}.editor-note code{color:var(--accent)}

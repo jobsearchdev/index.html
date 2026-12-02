@@ -12,6 +12,8 @@
   // Посилання на GitHub підписується «Відкрити на GitHub», будь-яке інше — «Відкрити сайт».
   const projectLink = (url, ctx) => {
     if (!url) return '';
+    // Власна сторінка кейсу (case.html?id=…) відкривається в цій самій вкладці з кнопкою «Детальніше».
+    if (/^case\.html/i.test(url)) return `<a class="project-link" href="${esc(url)}" data-i18n="projects.caseLink">${ctx.uk('projects.caseLink') || 'Детальніше з фото →'}</a>`;
     const key = /github\.com/i.test(url) ? 'projects.link' : 'projects.siteLink';
     const fallback = key === 'projects.link' ? 'Відкрити на GitHub ↗' : 'Відкрити сайт ↗';
     return `<a class="project-link" href="${esc(url)}" target="_blank" rel="noopener" data-i18n="${key}">${ctx.uk(key) || fallback}</a>`;
@@ -36,7 +38,7 @@
         { name: 'title', label: 'Назва' },
         { name: 'desc', label: 'Опис', multiline: true }
       ],
-      attrs: [{ name: 'url', label: 'Посилання (GitHub тощо). Порожнє — кнопки не буде (для проєктів під NDA)', type: 'url', optional: true }],
+      attrs: [{ name: 'url', label: 'Посилання: GitHub, сайт або сторінка кейсу (case.html?id=назва). Порожнє — кнопки не буде (для проєктів під NDA)', type: 'url', optional: true }],
       render: (item, ctx) => `<article class="project-card" data-item="${item.id}" data-url="${esc(item.attrs.url)}"><p class="project-tag" data-i18n="${k(item, 'tag')}">${t(item, 'tag')}</p><h3 data-i18n="${k(item, 'title')}">${t(item, 'title')}</h3><p class="project-desc" data-i18n="${k(item, 'desc')}">${t(item, 'desc')}</p>${projectLink(item.attrs.url, ctx)}</article>`
     },
     {

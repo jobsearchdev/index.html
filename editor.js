@@ -13,7 +13,12 @@ const state = {
   mode: 'lists',
   listKey: LISTS[0].key,
   items: [],
-  blocks: []
+  blocks: [],
+  cases: {},
+  casesOriginal: {},
+  caseIndex: [],
+  caseIndexOriginal: [],
+  caseId: null
 };
 
 const $ = id => document.getElementById(id);
@@ -24,7 +29,8 @@ const elements = {
   status: $('statusText'), statusPanel: document.querySelector('.editor-status-panel'), fields: $('fieldsContainer'),
   dirty: $('dirtyIndicator'), kicker: $('workspaceKicker'), title: $('workspaceTitle'), connectionInfo: $('connectionInfo'),
   copyDiagnostics: $('copyDiagnosticsButton'), listPicker: $('listPicker'), addBlock: $('addBlockButton'),
-  controls: { lists: $('listControls'), text: $('textControls'), contacts: $('contactsControls'), blocks: $('blocksControls') }
+  casePicker: $('casePicker'), addCase: $('addCaseButton'),
+  controls: { lists: $('listControls'), text: $('textControls'), contacts: $('contactsControls'), cases: $('casesControls'), blocks: $('blocksControls') }
 };
 
 /* ---------- helpers ---------- */
@@ -167,7 +173,9 @@ function writeItems(def, removedIds = []) {
 /* ---------- dirty state ---------- */
 const languageDirty = lang => state.data[lang] && JSON.stringify(state.data[lang]) !== JSON.stringify(state.originals[lang]);
 const indexDirty = () => state.indexHtml !== null && state.indexHtml !== state.indexOriginal;
-const isDirty = () => indexDirty() || LANGUAGES.some(languageDirty) || Object.keys(state.uploads).length > 0;
+const dirtyCases = () => state.caseIndex.filter(id => JSON.stringify(state.cases[id]) !== JSON.stringify(state.casesOriginal[id]));
+const caseIndexDirty = () => JSON.stringify(state.caseIndex) !== JSON.stringify(state.caseIndexOriginal);
+const isDirty = () => indexDirty() || LANGUAGES.some(languageDirty) || Object.keys(state.uploads).length > 0 || dirtyCases().length > 0 || caseIndexDirty();
 function refreshDirtyState() {
   const dirty = isDirty();
   elements.dirty.textContent = dirty ? 'Є неопубліковані зміни' : 'Без змін';
@@ -196,7 +204,7 @@ function render() {
     refreshDirtyState();
     return;
   }
-  ({ lists: renderLists, text: renderTexts, contacts: renderContacts, blocks: renderBlocks })[state.mode]();
+  ({ lists: renderLists, text: renderTexts, contacts: renderContacts, cases: renderCases, blocks: renderBlocks })[state.mode]();
   refreshDirtyState();
 }
 
@@ -429,6 +437,160 @@ function renderContacts() {
   });
 }
 
+/* ---------- cases mode (case.html?id=…, cases/<id>/case.json) ---------- */
+async function loadCases(read) {
+  const result = { index: [], items: {} };
+  const raw = await read('cases/index.json');
+  if (!raw) return result;
+  try { result.index = JSON.parse(raw).filter(id => /^[a-z0-9-]+$/.test(id)); } catch (e) { throw new Error(`У cases/index.json некоректний JSON: ${e.message}`); }
+  for (const id of result.index) {
+    const caseRaw = await read(`cases/${id}/case.json`);
+    if (!caseRaw) { result.items[id] = emptyCase(id); continue; }
+    try { result.items[id] = JSON.parse(caseRaw); } catch (e) { throw new Error(`У cases/${id}/case.json некоректний JSON: ${e.message}`); }
+  }
+  return result;
+}
+function emptyCase(id) {
+  const lang = () => ({ tag: '', title: '', summary: '', heroCaption: '', badges: '' });
+  return { id, hero: '', uk: lang(), en: lang(), sections: [{ uk: { title: '', body: '' }, en: { title: '', body: '' }, images: [] }] };
+}
+const currentCase = () => state.cases[state.caseId];
+function caseChanged() { refreshDirtyState(); }
+
+function renderCasePicker() {
+  elements.casePicker.innerHTML = '';
+  state.caseIndex.forEach(id => {
+    const title = plain(state.cases[id]?.uk?.title) || id;
+    elements.casePicker.append(button(title, () => { state.caseId = id; renderCasePicker(); render(); },
+      { class: `button button-ghost${id === state.caseId ? ' is-active' : ''}`, title: `case.html?id=${id}` }));
+  });
+}
+function addCase() {
+  if (!state.indexHtml) return setStatus('Спочатку підключіться або завантажте файли.', 'error');
+  const id = (prompt('Коротка назва кейсу латиницею для адреси сторінки (наприклад: router-test):') || '').trim().toLowerCase();
+  if (!id) return;
+  if (!/^[a-z0-9-]+$/.test(id)) return setStatus('Лише малі латинські літери, цифри й дефіс.', 'error');
+  if (state.caseIndex.includes(id)) return setStatus('Кейс з такою назвою вже є.', 'error');
+  state.caseIndex.push(id);
+  state.cases[id] = emptyCase(id);
+  state.caseId = id;
+  setEditorMode('cases');
+  setStatus(`Кейс створено. Посилання для картки проєкту: case.html?id=${id}`, 'success');
+}
+
+function caseImageUpload(onDone, multiple = false) {
+  const input = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', multiple });
+  input.addEventListener('change', async () => {
+    try {
+      for (const file of input.files) {
+        setStatus('Готую зображення…');
+        const { base64, dataUrl } = await resizeImage(file);
+        const slug = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'photo';
+        const path = `cases/${state.caseId}/images/${slug}-${Date.now().toString(36)}.jpg`;
+        state.uploads[path] = { base64, dataUrl };
+        onDone(path);
+      }
+      caseChanged(); render();
+      setStatus('Фото додано. Воно завантажиться на GitHub під час публікації.', 'success');
+    } catch (error) { setStatus(error.message, 'error'); }
+  });
+  return input;
+}
+
+function bilingual(label, get, set, multiline = true, hint = '') {
+  const row = el('div', { class: 'bilingual-row' });
+  LANGUAGES.forEach(lang => {
+    const value = get(lang) || '';
+    const input = el(multiline ? 'textarea' : 'input', { value, placeholder: hint });
+    if (multiline) input.rows = Math.min(14, Math.max(2, value.split('\n').length + Math.ceil(value.length / 90)));
+    input.addEventListener('input', () => { set(lang, input.value); caseChanged(); });
+    row.append(el('label', { class: 'lang-field' }, el('span', { class: 'lang-badge', textContent: lang === 'uk' ? 'UA' : 'EN' }), input));
+  });
+  return el('div', { class: 'item-field' }, el('div', { class: 'item-field-label', textContent: label }), row);
+}
+
+function openCasePreview(lang) {
+  const uploads = Object.fromEntries(Object.entries(state.uploads).map(([path, file]) => [path, file.dataUrl]));
+  window.CASE_PREVIEW = { data: deepClone(currentCase()), uploads, lang };
+  const win = window.open(new URL(`case.html?id=${state.caseId}&preview=1`, location.href).href, '_blank');
+  if (!win) setStatus('Браузер заблокував нову вкладку. Дозвольте спливаючі вікна для цього сайту.', 'error');
+}
+
+function renderCases() {
+  renderCasePicker();
+  elements.kicker.textContent = 'Кейси';
+  const data = currentCase();
+  if (!data) {
+    elements.title.textContent = 'Кейси';
+    elements.fields.append(el('div', { class: 'empty-editor-state' }, el('p', { textContent: 'Кейсів ще немає. Натисніть «+ Новий кейс» ліворуч.' })));
+    return;
+  }
+  elements.title.textContent = plain(data.uk.title) || state.caseId;
+  const id = state.caseId;
+
+  elements.fields.append(el('div', { class: 'list-toolbar' },
+    el('span', { class: 'list-count', textContent: `Сторінка: case.html?id=${id}` }),
+    button('Перегляд UA', () => openCasePreview('uk'), { class: 'button' }),
+    button('Перегляд EN', () => openCasePreview('en')),
+    button('Видалити кейс', () => {
+      if (!confirm(`Прибрати кейс «${id}» зі списку кейсів?\nФайли на GitHub залишаться, але сторінка зникне з редактора. Не забудьте прибрати посилання з картки проєкту.`)) return;
+      state.caseIndex = state.caseIndex.filter(x => x !== id);
+      state.caseId = state.caseIndex[0] || null;
+      caseChanged(); render();
+    }, { class: 'button button-ghost button-danger' })));
+
+  // Основне
+  const main = el('article', { class: 'item-card' }, el('div', { class: 'item-card-header' }, el('h3', { class: 'item-title', textContent: 'Шапка сторінки' })));
+  const field = (key, label, multiline, hint) => bilingual(label, lang => data[lang][key], (lang, v) => { data[lang][key] = v; }, multiline, hint);
+  main.append(field('tag', 'Теги (над заголовком)', false), field('title', 'Заголовок', false), field('summary', 'Короткий опис', true),
+    field('badges', 'Мітки — кожна з нового рядка у форматі «Назва: значення»', true, 'Severity: Critical'));
+  const heroPreview = data.hero ? el('img', { class: 'image-preview', src: imageSrc(data.hero), alt: '' }) : el('div', { class: 'image-preview image-empty', textContent: 'Немає фото' });
+  main.append(el('div', { class: 'item-field' }, el('div', { class: 'item-field-label', textContent: 'Головне фото' }),
+    el('div', { class: 'image-field' }, heroPreview, el('div', { class: 'image-actions' },
+      el('label', { class: 'button button-ghost file-button' }, data.hero ? 'Замінити фото' : 'Вибрати фото', caseImageUpload(path => { dropUpload(data.hero); data.hero = path; })),
+      data.hero ? button('Прибрати фото', () => { dropUpload(data.hero); data.hero = ''; caseChanged(); render(); }) : null))),
+    field('heroCaption', 'Підпис під головним фото', false));
+  elements.fields.append(main);
+
+  // Розділи
+  data.sections.forEach((section, index) => {
+    const move = delta => { const t = index + delta; [data.sections[index], data.sections[t]] = [data.sections[t], data.sections[index]]; caseChanged(); render(); };
+    const card = el('article', { class: 'item-card' }, el('div', { class: 'item-card-header' },
+      el('span', { class: 'item-number', textContent: String(index + 1).padStart(2, '0') }),
+      el('h3', { class: 'item-title', textContent: plain(section.uk.title) || 'Новий розділ' }),
+      el('div', { class: 'block-card-actions' },
+        button('↑', () => move(-1), { disabled: index === 0, title: 'Вище' }),
+        button('↓', () => move(1), { disabled: index === data.sections.length - 1, title: 'Нижче' }),
+        button('Видалити', () => {
+          if (!confirm(`Видалити розділ «${plain(section.uk.title) || index + 1}»?`)) return;
+          section.images.forEach(im => dropUpload(im.src));
+          data.sections.splice(index, 1); caseChanged(); render();
+        }, { class: 'button button-ghost button-danger' }))));
+    card.append(bilingual('Заголовок розділу', lang => section[lang].title, (lang, v) => { section[lang].title = v; }, false),
+      bilingual('Текст (розмітка — див. підказку ліворуч)', lang => section[lang].body, (lang, v) => { section[lang].body = v; }, true));
+
+    const gallery = el('div', { class: 'case-images-editor' });
+    section.images.forEach((im, i) => {
+      const moveImg = d => { const t = i + d; [section.images[i], section.images[t]] = [section.images[t], section.images[i]]; caseChanged(); render(); };
+      gallery.append(el('div', { class: 'case-image-row' },
+        el('img', { class: 'image-preview', src: imageSrc(im.src), alt: '' }),
+        el('div', { class: 'case-image-fields' },
+          bilingual('Підпис', lang => im[lang], (lang, v) => { im[lang] = v; }, false),
+          el('div', { class: 'block-card-actions' },
+            button('←', () => moveImg(-1), { disabled: i === 0, title: 'Раніше' }),
+            button('→', () => moveImg(1), { disabled: i === section.images.length - 1, title: 'Пізніше' }),
+            el('label', { class: 'button button-ghost file-button' }, 'Замінити', caseImageUpload(path => { dropUpload(im.src); im.src = path; })),
+            button('Прибрати', () => { dropUpload(im.src); section.images.splice(i, 1); caseChanged(); render(); }, { class: 'button button-ghost button-danger' })))));
+    });
+    card.append(el('div', { class: 'item-field' }, el('div', { class: 'item-field-label', textContent: `Фото розділу (${section.images.length}) — JPG, PNG або WEBP` }), gallery,
+      el('label', { class: 'button button-ghost file-button' }, '+ Додати фото', caseImageUpload(path => section.images.push({ src: path, uk: '', en: '' }), true))));
+    elements.fields.append(card);
+  });
+  elements.fields.append(el('div', { class: 'list-toolbar' }, button('+ Додати розділ', () => {
+    data.sections.push({ uk: { title: '', body: '' }, en: { title: '', body: '' }, images: [] }); caseChanged(); render();
+  }, { class: 'button' })));
+}
+
 /* ---------- HTML blocks mode ---------- */
 function parseIndexBlocks() {
   const doc = parseDoc();
@@ -527,7 +689,12 @@ const bar=document.createElement('div');bar.textContent='ПОПЕРЕДНІЙ П
 }
 
 /* ---------- load / publish ---------- */
-function loadState(uk, en, indexHtml) {
+function loadState(uk, en, indexHtml, cases = { index: state.caseIndexOriginal, items: state.casesOriginal }) {
+  state.caseIndex = [...cases.index];
+  state.caseIndexOriginal = [...cases.index];
+  state.cases = deepClone(cases.items);
+  state.casesOriginal = deepClone(cases.items);
+  if (!state.caseIndex.includes(state.caseId)) state.caseId = state.caseIndex[0] || null;
   state.data = { uk, en };
   state.originals = { uk: deepClone(uk), en: deepClone(en) };
   state.indexHtml = indexHtml;
@@ -580,7 +747,10 @@ async function connectAndLoad() {
     persistSettings(config);
     elements.connectionInfo.textContent = `${account.login} → ${config.owner}/${config.repo} · ${config.branch}`;
     setStatus('Підключено. Файли завантажено.', 'success');
-    loadState(parse(ukFile, 'uk.json'), parse(enFile, 'en.json'), base64ToUtf8(indexFile.content));
+    const cases = await loadCases(async path => {
+      try { return base64ToUtf8((await getFile(path, config)).content); } catch (e) { if (e.status === 404) return null; throw e; }
+    });
+    loadState(parse(ukFile, 'uk.json'), parse(enFile, 'en.json'), base64ToUtf8(indexFile.content), cases);
   } catch (error) {
     state.connected = false;
     elements.connectionInfo.textContent = 'Не підключено';
@@ -598,7 +768,8 @@ async function loadLocalFiles() {
     const responses = await Promise.all(['locales/uk.json', 'locales/en.json', 'index.html'].map(path => fetch(path, { cache: 'no-store' })));
     if (responses.some(r => !r.ok)) throw new Error('Не вдалося відкрити файли. Відкрийте редактор через сайт або локальний сервер.');
     const [uk, en, indexHtml] = await Promise.all([responses[0].json(), responses[1].json(), responses[2].text()]);
-    loadState(uk, en, indexHtml);
+    const cases = await loadCases(async path => { const r = await fetch(path, { cache: 'no-store' }); return r.ok ? r.text() : null; });
+    loadState(uk, en, indexHtml, cases);
     setStatus(state.connected ? 'Файли сайту завантажено. Публікація піде в підключений репозиторій.' : 'Файли завантажено. Для публікації підключіться до GitHub.', 'success');
   } catch (error) { setStatus(error.message, 'error'); }
 }
@@ -634,11 +805,12 @@ async function publishChanges() {
     if (!state.connected) throw new Error('Спочатку натисніть «Підключитися та завантажити».');
     const changedLangs = LANGUAGES.filter(languageDirty);
     const uploads = Object.keys(state.uploads);
-    if (!changedLangs.length && !indexDirty() && !uploads.length) return setStatus('Немає змін для публікації.');
+    const changedCases = dirtyCases();
+    if (!changedLangs.length && !indexDirty() && !uploads.length && !changedCases.length && !caseIndexDirty()) return setStatus('Немає змін для публікації.');
     stampUpdated();
     const problems = missingRequired();
     if (problems.length && !confirm(`Незаповнені поля (на сайті там буде порожньо):\n${problems.slice(0, 12).join('\n')}${problems.length > 12 ? `\n…ще ${problems.length - 12}` : ''}\n\nВсе одно опублікувати?`)) return;
-    const labels = [...uploads.map(p => p.split('/').pop()), ...(indexDirty() ? ['index.html'] : []), ...changedLangs.map(l => `${l}.json`)];
+    const labels = [...uploads.map(p => p.split('/').pop()), ...(indexDirty() ? ['index.html'] : []), ...changedLangs.map(l => `${l}.json`), ...changedCases.map(id => `cases/${id}/case.json`), ...(caseIndexDirty() ? ['cases/index.json'] : [])];
     if (!confirm(`Опублікувати на GitHub:\n${labels.join('\n')}?`)) return;
     elements.publish.disabled = true;
     for (const path of uploads) {
@@ -655,6 +827,15 @@ async function publishChanges() {
       setStatus(`Публікую ${lang}.json…`);
       await putFile(`locales/${lang}.json`, utf8ToBase64(`${JSON.stringify(state.data[lang], null, 2)}\n`), `Update ${lang.toUpperCase()} website content`, config);
       state.originals[lang] = deepClone(state.data[lang]);
+    }
+    for (const id of changedCases) {
+      setStatus(`Публікую кейс ${id}…`);
+      await putFile(`cases/${id}/case.json`, utf8ToBase64(`${JSON.stringify(state.cases[id], null, 2)}\n`), `Update case ${id}`, config);
+      state.casesOriginal[id] = deepClone(state.cases[id]);
+    }
+    if (caseIndexDirty()) {
+      await putFile('cases/index.json', utf8ToBase64(`${JSON.stringify(state.caseIndex)}\n`), 'Update cases list', config);
+      state.caseIndexOriginal = [...state.caseIndex];
     }
     render();
     setStatus('Опубліковано. Сайт оновиться за 1–2 хвилини (оновіть сторінку з Cmd+Shift+R).', 'success');
@@ -674,13 +855,15 @@ function downloadFiles() {
   save(state.indexHtml, 'index.html', 'text/html');
   LANGUAGES.forEach(lang => save(`${JSON.stringify(state.data[lang], null, 2)}\n`, `${lang}.json`, 'application/json'));
   Object.entries(state.uploads).forEach(([path, file]) => { const link = el('a', { href: file.dataUrl, download: path.split('/').pop() }); link.click(); });
-  setStatus('Файли збережено в «Завантаження». index.html — у корінь сайту, uk.json і en.json — у папку locales, картинки — у certificates.', 'success');
+  dirtyCases().forEach(id => save(`${JSON.stringify(state.cases[id], null, 2)}\n`, `case-${id}.json`, 'application/json'));
+  if (caseIndexDirty()) save(`${JSON.stringify(state.caseIndex)}\n`, 'cases-index.json', 'application/json');
+  setStatus('Файли збережено в «Завантаження». index.html — у корінь сайту, uk.json і en.json — у папку locales, картинки сертифікатів — у certificates. Кейси: case-назва.json → cases/назва/case.json, cases-index.json → cases/index.json, фото кейсу → cases/назва/images.', 'success');
 }
 
 function resetChanges() {
   if (!state.indexOriginal || !isDirty()) return;
   if (!confirm('Скасувати всі неопубліковані зміни?')) return;
-  loadState(state.originals.uk, state.originals.en, state.indexOriginal);
+  loadState(state.originals.uk, state.originals.en, state.indexOriginal, { index: state.caseIndexOriginal, items: state.casesOriginal });
   setStatus('Зміни скасовано.');
 }
 
@@ -700,6 +883,7 @@ elements.download.addEventListener('click', downloadFiles);
 elements.reset.addEventListener('click', resetChanges);
 elements.copyDiagnostics.addEventListener('click', copyDiagnostics);
 elements.addBlock.addEventListener('click', addBlock);
+elements.addCase.addEventListener('click', addCase);
 elements.search.addEventListener('input', applySearch);
 elements.remember.addEventListener('change', () => { if (!elements.remember.checked) localStorage.removeItem('github-editor-token'); });
 document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setEditorMode(b.dataset.mode)));

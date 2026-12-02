@@ -1,0 +1,145 @@
+{
+  "id": "inverter",
+  "hero": "cases/inverter/images/09_result_working_inverter.jpg",
+  "uk": {
+    "tag": "Hardware troubleshooting · Embedded QA · реальний пристрій",
+    "title": "Діагностика та ремонт інвертора 5 кВт (12 В → 220 В)",
+    "summary": "На вихід інвертора помилково подали мережеві 220 В — після цього він одразу входив у захист. Знайшов причину вимірюваннями, замінив пошкоджені ключі вихідного моста й безпечно запустив пристрій за тест-планом.",
+    "heroCaption": "Після ремонту: інвертор працює, на виході 220 В — зарядний пристрій",
+    "badges": "Severity: Critical\nСтатус: Відремонтовано, працює ✅\nЗнайдено: 3 пробиті MOSFET з 4\nДеталі: ≈ 444 ₴\nІнструменти: мультиметр, тестер FNIRSI, паяльна станція, AI (Google Gemini)"
+  },
+  "en": {
+    "tag": "Hardware troubleshooting · Embedded QA · real device",
+    "title": "5 kW inverter (12 V → 220 V) diagnostics and repair",
+    "summary": "Mains 220 V was accidentally applied to the inverter output, after which it went straight into protection mode. I found the cause by measurement, replaced the damaged output-bridge switches and powered the device up safely following a test plan.",
+    "heroCaption": "After the repair: the inverter works, a USB charger is powered from the 220 V output",
+    "badges": "Severity: Critical\nStatus: Repaired, working ✅\nFound: 3 of 4 MOSFETs failed\nParts: ≈ 444 UAH\nTools: multimeter, FNIRSI tester, soldering station, AI (Google Gemini)"
+  },
+  "sections": [
+    {
+      "uk": {
+        "title": "Опис дефекту",
+        "body": "| Поле | Значення |\n| Пристрій | Інвертор 12 В DC → 220 В AC, **5 кВт**, 6 імпульсних трансформаторів BGH-EE33-12V |\n| Передумова | На **вихід** 220 В помилково подали мережеві 220 В |\n| Фактичний результат | Під час увімкнення інвертор одразу входить у захист |\n| Очікуваний результат | Інвертор стартує і видає 220 В AC |\n| Severity | Critical — пристрій непрацездатний |"
+      },
+      "en": {
+        "title": "Defect description",
+        "body": "| Field | Value |\n| Device | 12 V DC → 220 V AC inverter, **5 kW**, 6 BGH-EE33-12V pulse transformers |\n| Precondition | Mains 220 V was accidentally applied to the 220 V **output** |\n| Actual result | The inverter goes into protection immediately on power-up |\n| Expected result | The inverter starts and outputs 220 V AC |\n| Severity | Critical — the device is unusable |"
+      },
+      "images": [
+        {
+          "src": "cases/inverter/images/03_inverter_overview.jpg",
+          "uk": "Загальний вигляд плати",
+          "en": "Board overview"
+        },
+        {
+          "src": "cases/inverter/images/05_power_stage_transformers.jpg",
+          "uk": "Силова частина з трансформаторами",
+          "en": "Power stage with transformers"
+        }
+      ]
+    },
+    {
+      "uk": {
+        "title": "Хід діагностики",
+        "body": "| # | Перевірка | Результат | Висновок |\n| 1 | Опір на вході 12 В (мультиметр) | ≈ 0 Ω, пищить у режимі діода | Коротке замикання між шинами живлення |\n| 2 | Вхідні MOSFET **LX3205A** на платі | Тестер показав «резистор 1.6 Ω» | Хибний результат через обв'язку плати |\n| 3 | LX3205A після випаювання | N-E-MOS, захисний діод ≈ 567 мВ | **Справний** — вимір на платі ненадійний |\n| 4 | Ключі вихідного моста (H-bridge) **CS28N50A** (M18–M21) | M18, M19, M20 — пробій; M21 — Vt ≈ 3.76 В, норма | **3 ключі з 4 пошкоджені** |\n| 5 | Діоди та резистори в ланцюгах затворів пробитих ключів | Перевірено тестером FNIRSI | Виключено приховані пошкодження, через які нові ключі могли б згоріти |\n| 6 | Повторна перевірка КЗ на вході після випаювання M18–M20 | — | Обов'язкова умова перед встановленням нових деталей |\n\n> **Корінна причина:** зустрічна напруга 220 В пройшла через вихідні фільтри й пробила ключі вихідного моста. Пробиті MOSFET замкнули шини живлення, тому КЗ з'явилося і на вході 12 В."
+      },
+      "en": {
+        "title": "Diagnostics",
+        "body": "| # | Check | Result | Conclusion |\n| 1 | Resistance at the 12 V input (multimeter) | ≈ 0 Ω, beeps in diode mode | Short circuit between the power rails |\n| 2 | Input MOSFETs **LX3205A** in circuit | Tester showed “resistor 1.6 Ω” | False reading caused by surrounding circuitry |\n| 3 | LX3205A after desoldering | N-E-MOS, body diode ≈ 567 mV | **Good** — in-circuit measurement is unreliable |\n| 4 | Output H-bridge switches **CS28N50A** (M18–M21) | M18, M19, M20 — shorted; M21 — Vt ≈ 3.76 V, OK | **3 of 4 switches damaged** |\n| 5 | Diodes and resistors in the gate circuits of the failed switches | Checked with the FNIRSI tester | Ruled out hidden damage that could burn the new switches |\n| 6 | Re-check of the input short after desoldering M18–M20 | — | Mandatory before fitting new parts |\n\n> **Root cause:** the back-fed 220 V passed through the output filters and destroyed the output-bridge switches. The shorted MOSFETs bridged the power rails, so the short also appeared at the 12 V input."
+      },
+      "images": [
+        {
+          "src": "cases/inverter/images/01_lx3205a_in_circuit_1.6ohm.jpg",
+          "uk": "LX3205A на платі — хибні 1.6 Ω",
+          "en": "LX3205A in circuit — false 1.6 Ω"
+        },
+        {
+          "src": "cases/inverter/images/02_lx3205a_desoldered.jpg",
+          "uk": "LX3205A після випаювання — справний",
+          "en": "LX3205A desoldered — good"
+        },
+        {
+          "src": "cases/inverter/images/06_cs28n50a_tester.jpg",
+          "uk": "Перевірка CS28N50A тестером FNIRSI",
+          "en": "Checking CS28N50A with the FNIRSI tester"
+        },
+        {
+          "src": "cases/inverter/images/07_output_bridge_heatsink.jpg",
+          "uk": "Ключі вихідного моста на радіаторі",
+          "en": "Output-bridge switches on the heatsink"
+        },
+        {
+          "src": "cases/inverter/images/08_m18_m20_desoldered_pads.jpg",
+          "uk": "Посадкові місця M18–M20 після випаювання",
+          "en": "M18–M20 pads after desoldering"
+        },
+        {
+          "src": "cases/inverter/images/04_output_side_connectors.jpg",
+          "uk": "Вихідна частина та роз'єми 220 В",
+          "en": "Output side and 220 V connectors"
+        }
+      ]
+    },
+    {
+      "uk": {
+        "title": "Підбір заміни",
+        "body": "- Оригінал: **CS28N50A** — N-канальний MOSFET, 500 В, 28 А, R<sub>DS(on)</sub> ≈ 0.17–0.20 Ω, корпус TO-247.\n- Критерії аналога: V<sub>DSS</sub> ≥ 500–600 В, I<sub>D</sub> ≥ 20–30 А, той самий корпус TO-247 / TO-3P.\n- Можливий аналог за параметрами: **FQA28N50C**. Для ремонту замовив оригінальні CS28N50ANR.\n- Вхідний контроль нових транзисторів тестером FNIRSI до впаювання: Vt, ємність затвора, захисний діод — щоб відсіяти перемарковані підробки (у них занижена ємність затвора й завищений R<sub>DS(on)</sub>)."
+      },
+      "en": {
+        "title": "Choosing the replacement",
+        "body": "- Original: **CS28N50A** — N-channel MOSFET, 500 V, 28 A, R<sub>DS(on)</sub> ≈ 0.17–0.20 Ω, TO-247 package.\n- Criteria for an equivalent: V<sub>DSS</sub> ≥ 500–600 V, I<sub>D</sub> ≥ 20–30 A, same TO-247 / TO-3P package.\n- Possible equivalent by parameters: **FQA28N50C**. For the repair I ordered original CS28N50ANR parts.\n- Incoming inspection of new transistors with the FNIRSI tester before soldering: Vt, gate capacitance, body diode — to screen out remarked counterfeits (they have lower gate capacitance and higher R<sub>DS(on)</sub>)."
+      },
+      "images": []
+    },
+    {
+      "uk": {
+        "title": "Безпечний перший запуск — тест-план",
+        "body": "1. Переконатися, що КЗ на вході 12 В відсутнє.\n2. Перевірити ланцюги затворів (gate) і драйвери вихідного моста.\n3. Перше ввімкнення — через **обмежувач струму** (автомобільна лампа 12 В послідовно) і **без навантаження** 220 В.\n4. Строго дотримуватися полярності: у цьому інверторі немає повноцінного захисту від переполюсовки.\n5. Лише після успішного старту — підключення навантаження."
+      },
+      "en": {
+        "title": "Safe first power-up — test plan",
+        "body": "1. Make sure there is no short at the 12 V input.\n2. Check the gate circuits and the output-bridge drivers.\n3. First power-up through a **current limiter** (12 V car bulb in series) and **without** a 220 V **load**.\n4. Strictly observe polarity: this inverter has no proper reverse-polarity protection.\n5. Connect a load only after a successful start."
+      },
+      "images": []
+    },
+    {
+      "uk": {
+        "title": "Закупівля та ремонт",
+        "body": "| Деталь | К-сть | Ціна, ₴/шт |\n| MOSFET CS28N50ANR (CRMICRO, TO-3P, 500 В, 28 А, 195 мΩ) | 4 | 111.11 |\n\nВартість деталей: **≈ 444 ₴**."
+      },
+      "en": {
+        "title": "Parts and repair",
+        "body": "| Part | Qty | Price, UAH/pc |\n| MOSFET CS28N50ANR (CRMICRO, TO-3P, 500 V, 28 A, 195 mΩ) | 4 | 111.11 |\n\nParts cost: **≈ 444 UAH**."
+      },
+      "images": [
+        {
+          "src": "cases/inverter/images/10_parts_order.jpg",
+          "uk": "Замовлення транзисторів",
+          "en": "Transistor order"
+        }
+      ]
+    },
+    {
+      "uk": {
+        "title": "Результат",
+        "body": "Пошкоджені ключі вихідного моста замінено, інвертор **працює**: індикатор показує напругу акумулятора 13.1 В, до виходу 220 В підключено USB-зарядний пристрій, і він увімкнувся. Захист більше не спрацьовує."
+      },
+      "en": {
+        "title": "Result",
+        "body": "The damaged output-bridge switches were replaced and the inverter **works**: the display shows 13.1 V battery voltage, a USB charger connected to the 220 V output turned on. The protection no longer trips."
+      },
+      "images": []
+    },
+    {
+      "uk": {
+        "title": "Що демонструє проєкт",
+        "body": "- Локалізація несправності за симптомами (black-box → white-box аналіз).\n- Розуміння обмежень вимірювань у схемі та перевірка гіпотез через ізоляцію компонента.\n- Документування дефекту: передумови, фактичний / очікуваний результат, severity, root cause.\n- Робота з даташитами та підбір аналогів за ключовими параметрами.\n- Ризик-орієнтоване планування тесту першого запуску.\n- Використання AI-асистента для аналізу фото й пришвидшення діагностики — з перевіркою його висновків вимірюваннями."
+      },
+      "en": {
+        "title": "What this project shows",
+        "body": "- Fault localization from symptoms (black-box → white-box analysis).\n- Understanding the limits of in-circuit measurements and testing hypotheses by isolating the component.\n- Defect documentation: preconditions, actual / expected result, severity, root cause.\n- Working with datasheets and choosing equivalents by key parameters.\n- Risk-based planning of the first power-up test.\n- Using an AI assistant to analyse photos and speed up diagnostics — verifying its conclusions with measurements."
+      },
+      "images": []
+    }
+  ]
+}

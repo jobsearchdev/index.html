@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#07111f">
   <title>Редактор сайту</title>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="editor.css?v=20261103">
+  <link rel="stylesheet" href="editor.css?v=20261202">
 </head>
 <body class="editor-page">
   <div class="grid-bg" aria-hidden="true"></div>
@@ -60,6 +60,7 @@
           <button class="button button-ghost is-active" data-mode="lists" type="button" role="tab">Списки</button>
           <button class="button button-ghost" data-mode="text" type="button" role="tab">Тексти</button>
           <button class="button button-ghost" data-mode="contacts" type="button" role="tab">Контакти</button>
+          <button class="button button-ghost" data-mode="cases" type="button" role="tab">Кейси</button>
           <button class="button button-ghost" data-mode="blocks" type="button" role="tab">HTML</button>
         </div>
         <div id="listControls">
@@ -74,6 +75,12 @@
         </div>
         <div id="contactsControls" hidden>
           <p class="editor-note">Email, LinkedIn і GitHub оновлюються одразу в усіх місцях сторінки.</p>
+        </div>
+        <div id="casesControls" hidden>
+          <div class="list-picker" id="casePicker"></div>
+          <button class="button button-ghost button-wide" id="addCaseButton" type="button">+ Новий кейс</button>
+          <p class="editor-note">Кейс — окрема сторінка з фото (case.html?id=назва). Щоб він з’явився в «Проєктах», вставте це посилання в поле «Посилання» картки проєкту.</p>
+          <p class="editor-note"><strong>Розмітка тексту:</strong> порожній рядок — новий абзац; <code>- </code> — список; <code>1. </code> — нумерований список; рядки з <code>|</code> — таблиця (перший рядок — заголовки, клітинки через <code>|</code>); <code>&gt; </code> — виділений блок; <code>**жирний**</code>; <code>[текст](https://…)</code>.</p>
         </div>
         <div id="blocksControls" hidden>
           <p class="editor-note">Для досвідчених: сирий HTML секцій. Некоректний HTML може зламати сторінку. Новий текст тут не перекладається автоматично.</p>
@@ -109,7 +116,7 @@
     </section>
   </main>
 
-  <script src="site-lists.js?v=20261103"></script>
-  <script src="editor.js?v=20261103"></script>
+  <script src="site-lists.js?v=20261202"></script>
+  <script src="editor.js?v=20261202"></script>
 </body>
 </html>
