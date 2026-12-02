@@ -278,6 +278,8 @@
     "cert-prometheus-testing.note": "A course by Lviv IT School instructors Yurii Kutelmakh and Denys Sorokhan on the Prometheus platform: software testing fundamentals.",
     "cert-epam-it-marathon.title": "IT Marathon 6.0",
     "cert-epam-it-marathon.meta": "EPAM · 40 hours · 19.10–06.11.2026",
-    "cert-epam-it-marathon.note": "A full software development cycle program: requirements analysis, UX/UI design, architecture, development, software testing, cloud deployment. Diploma ID: ITM261593."
+    "cert-epam-it-marathon.note": "A full software development cycle program: requirements analysis, UX/UI design, architecture, development, software testing, cloud deployment. Diploma ID: ITM261593.",
+    "lab-5.title": "Electronics Bench",
+    "lab-5.desc": "Soldering station, multimeter, oscilloscope and a FNIRSI LCR-P1 component tester: soldering, measurements and board diagnostics."
   }
 }

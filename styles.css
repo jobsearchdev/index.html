@@ -14,3 +14,5 @@
 @media(max-width:620px){.reco-card{padding:24px 20px}.reco-card blockquote{font-size:17px}}
 
 .cert-grid.is-collapsed .cert-card:nth-child(n+9){display:none}.cert-more{margin-top:18px}
+
+.lab-grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}@media(max-width:900px){.lab-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){.lab-grid{grid-template-columns:1fr}}
