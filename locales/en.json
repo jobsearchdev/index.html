@@ -272,6 +272,12 @@
     "cert-smart-home.note": "Smart home systems and automation.",
     "cert-15.note": "Home autonomy: power supply and backup systems.",
     "cert-16.note": "Advanced OSINT course by Molfar Intelligence Institute. 1 hour.",
-    "cert-17.note": "OSINT basics by Molfar Intelligence Institute. 1.5 hours."
+    "cert-17.note": "OSINT basics by Molfar Intelligence Institute. 1.5 hours.",
+    "cert-prometheus-testing.title": "Software Testing Fundamentals",
+    "cert-prometheus-testing.meta": "Prometheus · Lviv IT School · 19.11.2026",
+    "cert-prometheus-testing.note": "A course by Lviv IT School instructors Yurii Kutelmakh and Denys Sorokhan on the Prometheus platform: software testing fundamentals.",
+    "cert-epam-it-marathon.title": "IT Marathon 6.0",
+    "cert-epam-it-marathon.meta": "EPAM · 40 hours · 19.10–06.11.2026",
+    "cert-epam-it-marathon.note": "A full software development cycle program: requirements analysis, UX/UI design, architecture, development, software testing, cloud deployment. Diploma ID: ITM261593."
   }
 }

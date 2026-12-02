@@ -272,6 +272,12 @@
     "cert-smart-home.note": "Системи розумного дому та автоматизація.",
     "cert-15.note": "Автономність дому: енергозабезпечення та резервні системи.",
     "cert-16.note": "Поглиблений курс OSINT від Molfar Intelligence Institute. 1 година.",
-    "cert-17.note": "Базовий курс OSINT від Molfar Intelligence Institute. 1,5 години."
+    "cert-17.note": "Базовий курс OSINT від Molfar Intelligence Institute. 1,5 години.",
+    "cert-prometheus-testing.title": "Основи тестування програмного забезпечення",
+    "cert-prometheus-testing.meta": "Prometheus · Lviv IT School · 19.11.2026",
+    "cert-prometheus-testing.note": "Курс викладачів Lviv IT School Юрія Кутельмаха та Дениса Сорохана на платформі Prometheus: основи тестування програмного забезпечення.",
+    "cert-epam-it-marathon.title": "IT Marathon 6.0",
+    "cert-epam-it-marathon.meta": "EPAM · 40 год · 19.10–06.11.2026",
+    "cert-epam-it-marathon.note": "Програма за повним циклом розробки: аналіз вимог, UX/UI-дизайн, архітектура, розробка, тестування програмного забезпечення, розгортання в хмарі. Diploma ID: ITM261593."
   }
 }
