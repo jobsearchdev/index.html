@@ -32,11 +32,6 @@
           "en": "Display before the repair: 00.0 V"
         },
         {
-          "src": "cases/narva-charger/images/03_display_00a.jpg",
-          "uk": "Індикація до ремонту: 00.0 A",
-          "en": "Display before the repair: 00.0 A"
-        },
-        {
           "src": "cases/narva-charger/images/04_nameplate.jpg",
           "uk": "Шильдик пристрою",
           "en": "Device nameplate"
@@ -117,6 +112,11 @@
         "body": "After the repair the device works without errors. Two more tests (TC-2, TC-3) are recommended to fully close the defect.\n\n| Test case | Steps | Expected result | Status |\n| TC-1 Basic operation | Power on with a battery, without the simulator resistor | No OVER_H or LOW.V, charging current present | Passed |\n| TC-2 Sensor response to heat | Heat the NTC with a hot-air gun | OVER_H protection trips, operation resumes after cooling | Not run |\n| TC-3 Long load | Charging under load for 20–30 min | Stable current, no false alarms | Not run |\n| TC-4 Edge case: open sensor | Disconnect one NTC | The device blocks charging (fail-safe) | Passed during diagnostics |"
       },
       "images": [
+        {
+          "src": "cases/narva-charger/images/15_display_after_repair.jpg",
+          "uk": "Після ремонту: штатна індикація, без аварій",
+          "en": "After the repair: normal display, no alarms"
+        },
         {
           "src": "cases/narva-charger/images/13_board_powered.jpg",
           "uk": "Плата під живленням після ремонту",
