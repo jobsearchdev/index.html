@@ -2,8 +2,8 @@
 (function () {
   const LANG_KEY = 'site-language';
   const UI = {
-    uk: { name: 'Євгеній Кофан', back: '← До портфоліо', loading: 'Завантаження…', notFound: 'Кейс не знайдено.', photo: 'Натисніть на фото, щоб збільшити' },
-    en: { name: 'Evhenii Kofan', back: '← Back to portfolio', loading: 'Loading…', notFound: 'Case not found.', photo: 'Click a photo to enlarge' }
+    uk: { name: 'Євгеній Кофан', back: '← До портфоліо', loading: 'Завантаження…', notFound: 'Кейс не знайдено.', photo: 'Натисніть на фото, щоб збільшити', local: 'Сторінка кейсу не відкривається з файлу на диску: браузер блокує читання даних. Відкрийте її на сайті (після push) або через локальний сервер.' },
+    en: { name: 'Evhenii Kofan', back: '← Back to portfolio', loading: 'Loading…', notFound: 'Case not found.', photo: 'Click a photo to enlarge', local: 'The case page cannot be opened from a file on disk: the browser blocks reading the data. Open it on the website (after pushing) or via a local server.' }
   };
   const params = new URLSearchParams(location.search);
   const id = (params.get('id') || '').toLowerCase();
@@ -43,7 +43,7 @@
     document.querySelectorAll('[data-ui]').forEach(n => { n.textContent = t[n.dataset.ui]; });
     document.querySelectorAll('[data-lang]').forEach(b => { const a = b.dataset.lang === lang; b.classList.toggle('active', a); b.setAttribute('aria-pressed', String(a)); });
     document.getElementById('year').textContent = new Date().getFullYear();
-    if (!data) { main.innerHTML = `<p class="case-loading">${t.notFound}</p>`; return; }
+    if (!data) { main.innerHTML = `<p class="case-loading">${location.protocol === 'file:' ? t.local : t.notFound}</p>`; return; }
     const c = data[lang] || data.uk;
     document.title = `${(c.title || '').replace(/<[^>]+>/g, '')} — ${t.name}`;
     const badges = String(c.badges || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
@@ -57,7 +57,7 @@
       return `<section class="case-section"><span class="case-num">${String(i + 1).padStart(2, '0')}</span><div><h2>${st.title || ''}</h2>${markup(st.body)}${imgs ? `<div class="case-gallery">${imgs}</div>` : ''}</div></section>`;
     }).join('');
     main.innerHTML = `<div class="case-hero reveal"><div><p class="section-kicker">${c.tag || ''}</p><h1 class="case-title">${c.title || ''}</h1><div class="case-summary">${markup(c.summary)}</div>${badges ? `<ul class="case-badges">${badges}</ul>` : ''}</div>${hero}</div>
-      <p class="case-hint">${t.photo}</p>${sections}`;
+      ${(data.hero || (data.sections || []).some(x => (x.images || []).some(im => im.src))) ? `<p class="case-hint">${t.photo}</p>` : ''}${sections}`;
   }
 
   // Збільшення фото.

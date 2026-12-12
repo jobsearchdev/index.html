@@ -1,0 +1,155 @@
+{
+  "id": "narva-charger",
+  "hero": "cases/narva-charger/images/01_charger_overview.jpg",
+  "uk": {
+    "tag": "Hardware troubleshooting · Embedded QA · реальний пристрій",
+    "title": "Діагностика зарядного пристрою Narva MAD-50A",
+    "summary": "Пристрій відновлено без заміни компонентів. Знайдено два окремі дефекти з накладеними симптомами: аварію OVER_H давав непідключений другий NTC-датчик, а стан LOW.V / 00.0A зник після випаювання, перевірки й повторного впаювання випрямних діодів (силові ключі теж перепаяно).",
+    "heroCaption": "Зарядний пристрій Narva MAD-50A",
+    "badges": "Пристрій: автомобільний зарядний Narva MAD-50A\nПлата: SY-CDQ50-NB-3\nТип задачі: діагностика, root cause analysis\nІнструменти: мультиметр, тестер FNIRSI LCR-P1, паяльник, тестовий резистор 10 кОм\nРезультат: прилад працює, помилок немає ✅"
+  },
+  "en": {
+    "tag": "Hardware troubleshooting · Embedded QA · real device",
+    "title": "Narva MAD-50A battery charger diagnostics",
+    "summary": "The device was restored without replacing any components. Two separate defects with overlapping symptoms were found: the OVER_H alarm came from an unconnected second NTC sensor, and the LOW.V / 00.0A state disappeared after the rectifier diodes were desoldered, checked and resoldered (the power switches were resoldered too).",
+    "heroCaption": "Narva MAD-50A battery charger",
+    "badges": "Device: Narva MAD-50A car battery charger\nBoard: SY-CDQ50-NB-3\nTask type: diagnostics, root cause analysis\nTools: multimeter, FNIRSI LCR-P1 tester, soldering iron, 10 kΩ test resistor\nResult: the device works, no errors ✅"
+  },
+  "sections": [
+    {
+      "uk": {
+        "title": "Bug report",
+        "body": "| Поле | Опис |\n| Заголовок | Зарядний пристрій не заряджає, показує LOW.V / 00.0A, потім OVER_H |\n| Severity | Critical: основна функція недоступна |\n| Кроки відтворення | 1. Підключити АКБ. 2. Увімкнути живлення. 3. Спостерігати індикацію |\n| Фактичний результат | LOW.V, струм 00.0A, далі аварія OVER_H (перегрів) |\n| Очікуваний результат | Зарядний струм подається, аварій немає |\n| Умови | Прилад холодний, реального перегріву немає |"
+      },
+      "en": {
+        "title": "Bug report",
+        "body": "| Field | Description |\n| Title | The charger does not charge, shows LOW.V / 00.0A, then OVER_H |\n| Severity | Critical: the main function is unavailable |\n| Steps to reproduce | 1. Connect the battery. 2. Power on. 3. Observe the display |\n| Actual result | LOW.V, current 00.0A, then the OVER_H (overheat) alarm |\n| Expected result | Charging current flows, no alarms |\n| Conditions | The device is cold, there is no real overheating |"
+      },
+      "images": [
+        {
+          "src": "cases/narva-charger/images/02_display_00v.jpg",
+          "uk": "Індикація до ремонту: 00.0 V",
+          "en": "Display before the repair: 00.0 V"
+        },
+        {
+          "src": "cases/narva-charger/images/03_display_00a.jpg",
+          "uk": "Індикація до ремонту: 00.0 A",
+          "en": "Display before the repair: 00.0 A"
+        },
+        {
+          "src": "cases/narva-charger/images/04_nameplate.jpg",
+          "uk": "Шильдик пристрою",
+          "en": "Device nameplate"
+        }
+      ]
+    },
+    {
+      "uk": {
+        "title": "Хід діагностики",
+        "body": "Діагностика йшла від силової частини до сигнальних кіл: кожна гіпотеза перевірялась вимірюванням і або відкидалась, або звужувала пошук.\n\n| # | Гіпотеза | Перевірка | Результат |\n| 1 | Пробій силових ключів | Випаювання, перевірка і повторне впаювання IGBT YGW50N65F1 | Ключі справні |\n| 2 | Несправні випрямні діоди | Випаювання, перевірка і повторне впаювання діодів S2FD40B20 | Діоди справні; після повторного впаювання LOW.V / 00.0A зникла |\n| 3 | Немає живлення логіки | Вимір шин +12V, +3.3V, VBAT | Норма, відкинуто |\n| 4 | Несправний NTC на радіаторі ключа | Вимір опору датчика | 5,47 кОм, справний |\n| 5 | Обрив у колі датчиків | Виміри без живлення: +3.3V → сигнальний пін NTC2; NTC2 → SGND; NTC1 → SGND | 5,46 кОм; 1610 Ом; обрив |\n| 6 | Відсутня підтяжка до +3.3V | Напруга на пінах NTC1/NTC2 під живленням | 0 В, гіпотезу не підтверджено остаточно |\n| 7 | Несправне гніздо | Перестановка датчика в інше гніздо | Аварія лишилась: порожній канал завжди дає OVER_H |\n| 8 | Прошивка трактує порожній канал як аварію | Резистор 10 кОм у друге гніздо (імітація NTC при 25 °C) | OVER_H зникла, гіпотезу підтверджено |\n\n> Крок 8 — це по суті тест з імітацією вхідних даних: відомий еталонний сигнал на вході відокремив проблему в обладнанні від логіки захисту."
+      },
+      "en": {
+        "title": "Diagnostics",
+        "body": "Diagnostics went from the power stage to the signal circuits: every hypothesis was checked by measurement and either rejected or narrowed the search.\n\n| # | Hypothesis | Check | Result |\n| 1 | Shorted power switches | Desoldering, checking and resoldering the YGW50N65F1 IGBTs | Switches are good |\n| 2 | Faulty rectifier diodes | Desoldering, checking and resoldering the S2FD40B20 diodes | Diodes are good; after resoldering LOW.V / 00.0A disappeared |\n| 3 | No power to the logic | Measuring the +12V, +3.3V, VBAT rails | Normal, rejected |\n| 4 | Faulty NTC on the switch heatsink | Measuring the sensor resistance | 5.47 kΩ, good |\n| 5 | Open circuit in the sensor lines | Unpowered measurements: +3.3V → NTC2 signal pin; NTC2 → SGND; NTC1 → SGND | 5.46 kΩ; 1610 Ω; open |\n| 6 | Missing pull-up to +3.3V | Voltage on the NTC1/NTC2 pins when powered | 0 V, not conclusively confirmed |\n| 7 | Faulty connector | Moving the sensor to the other connector | Alarm remained: an empty channel always gives OVER_H |\n| 8 | Firmware treats an empty channel as an alarm | 10 kΩ resistor in the second connector (simulating an NTC at 25 °C) | OVER_H disappeared, hypothesis confirmed |\n\n> Step 8 is essentially a test with simulated input: a known reference signal at the input separated the hardware problem from the protection logic."
+      },
+      "images": [
+        {
+          "src": "cases/narva-charger/images/05_board_inside.jpg",
+          "uk": "Плата SY-CDQ50-NB-3 у корпусі",
+          "en": "SY-CDQ50-NB-3 board in the case"
+        },
+        {
+          "src": "cases/narva-charger/images/06_sensor_connectors.jpg",
+          "uk": "Роз'єми датчиків і дроти на платі",
+          "en": "Sensor connectors and wiring on the board"
+        },
+        {
+          "src": "cases/narva-charger/images/07_igbt_ygw50n65f1.jpg",
+          "uk": "Випаяний IGBT YGW50N65F1",
+          "en": "Desoldered YGW50N65F1 IGBT"
+        },
+        {
+          "src": "cases/narva-charger/images/08_igbt_tester.jpg",
+          "uk": "Перевірка IGBT тестером FNIRSI LCR-P1",
+          "en": "Checking the IGBT with the FNIRSI LCR-P1 tester"
+        },
+        {
+          "src": "cases/narva-charger/images/09_diodes_s2fd40b20.jpg",
+          "uk": "Випаяні випрямні діоди S2FD40B20",
+          "en": "Desoldered S2FD40B20 rectifier diodes"
+        },
+        {
+          "src": "cases/narva-charger/images/10_diodes_tester.jpg",
+          "uk": "Перевірка діодної збірки: Vf ≈ 460 / 476 мВ",
+          "en": "Checking the diode pair: Vf ≈ 460 / 476 mV"
+        }
+      ]
+    },
+    {
+      "uk": {
+        "title": "Root cause і виправлення",
+        "body": "Симптоми мали дві незалежні причини.\n\n| Симптом | Причина | Виправлення |\n| OVER_H | Другий NTC був захований в ізоляції разом із дротом живлення кулера і не підключений. Контролер бачив обрив каналу як перегрів | Справжній датчик підключено, тестовий резистор 10 кОм прибрано |\n| LOW.V / 00.0A | Лишалась і з підключеним датчиком. Зникла після випаювання, перевірки й повторного впаювання випрямних діодів; самі діоди справні. Точна причина не підтверджена вимірами, ймовірно, поганий контакт у пайці | Повторне впаювання діодів S2FD40B20 (ключі YGW50N65F1 також перепаяно) |\n\nПоведінка прошивки при обриві датчика є fail-safe: невідомий стан вважається аварією."
+      },
+      "en": {
+        "title": "Root cause and fix",
+        "body": "The symptoms had two independent causes.\n\n| Symptom | Cause | Fix |\n| OVER_H | The second NTC was hidden in insulation together with the cooler power wire and not connected. The controller treated the open channel as overheating | The real sensor was connected, the 10 kΩ test resistor removed |\n| LOW.V / 00.0A | Persisted with the sensor connected. Disappeared after the rectifier diodes were desoldered, checked and resoldered; the diodes themselves are good. The exact cause was not confirmed by measurement, most likely a bad solder joint | Resoldering the S2FD40B20 diodes (the YGW50N65F1 switches were resoldered too) |\n\nThe firmware behaviour on an open sensor is fail-safe: an unknown state is treated as an alarm."
+      },
+      "images": [
+        {
+          "src": "cases/narva-charger/images/11_pcb_resoldered.jpg",
+          "uk": "Плата знизу після повторного впаювання",
+          "en": "Board underside after resoldering"
+        },
+        {
+          "src": "cases/narva-charger/images/12_switches_heatsink.jpg",
+          "uk": "Силові компоненти на радіаторі після монтажу",
+          "en": "Power components on the heatsink after fitting"
+        }
+      ]
+    },
+    {
+      "uk": {
+        "title": "Верифікація",
+        "body": "Після ремонту прилад працює без помилок. Для повного закриття дефекту рекомендовано ще два тести (TC-2, TC-3).\n\n| Test case | Кроки | Очікуваний результат | Статус |\n| TC-1 Базова робота | Увімкнути з АКБ, без резистора-імітатора | Немає OVER_H і LOW.V, є зарядний струм | Пройдено |\n| TC-2 Реакція датчика на нагрів | Нагріти NTC феном | Спрацьовує захист OVER_H, після охолодження робота відновлюється | Не виконано |\n| TC-3 Тривале навантаження | Зарядка під навантаженням 20–30 хв | Стабільний струм, без хибних аварій | Не виконано |\n| TC-4 Граничний випадок: обрив датчика | Від'єднати один NTC | Прилад блокує заряд (fail-safe) | Пройдено під час діагностики |"
+      },
+      "en": {
+        "title": "Verification",
+        "body": "After the repair the device works without errors. Two more tests (TC-2, TC-3) are recommended to fully close the defect.\n\n| Test case | Steps | Expected result | Status |\n| TC-1 Basic operation | Power on with a battery, without the simulator resistor | No OVER_H or LOW.V, charging current present | Passed |\n| TC-2 Sensor response to heat | Heat the NTC with a hot-air gun | OVER_H protection trips, operation resumes after cooling | Not run |\n| TC-3 Long load | Charging under load for 20–30 min | Stable current, no false alarms | Not run |\n| TC-4 Edge case: open sensor | Disconnect one NTC | The device blocks charging (fail-safe) | Passed during diagnostics |"
+      },
+      "images": [
+        {
+          "src": "cases/narva-charger/images/13_board_powered.jpg",
+          "uk": "Плата під живленням після ремонту",
+          "en": "The board powered after the repair"
+        },
+        {
+          "src": "cases/narva-charger/images/14_battery_test.jpg",
+          "uk": "Перевірка з підключеним АКБ",
+          "en": "Test with a battery connected"
+        }
+      ]
+    },
+    {
+      "uk": {
+        "title": "Навички для Embedded і QA",
+        "body": "| Навичка | Як проявилась у кейсі |\n| Методична діагностика | Перевірка від силової частини до сигнальних кіл, по одному вузлу |\n| Перевірка гіпотез | Кожне припущення підтверджене або відкинуте виміром |\n| Ізоляція дефекту | Перестановка датчика довела, що проблема в каналі, а не в гнізді |\n| Імітація вхідних даних | Резистор 10 кОм як заглушка NTC при 25 °C, аналог mock/stub у тестуванні |\n| Граничні випадки | Порожній канал датчика = аварія: перевірено поведінку системи при обриві |\n| Root cause analysis | Розділено два дефекти з накладеними симптомами: непідключений датчик (OVER_H) і пайка випрямних діодів (LOW.V) |\n| Робота з апаратурою | Читання плати, вимір опору й напруги, розуміння дільника з NTC і АЦП |\n| Документування | Кейс оформлено як bug report і test cases |"
+      },
+      "en": {
+        "title": "Embedded and QA skills",
+        "body": "| Skill | How it showed in this case |\n| Methodical diagnostics | Checking from the power stage to the signal circuits, one block at a time |\n| Hypothesis testing | Every assumption confirmed or rejected by measurement |\n| Defect isolation | Moving the sensor proved the problem was in the channel, not the connector |\n| Input simulation | A 10 kΩ resistor as an NTC stub at 25 °C, the equivalent of a mock/stub in testing |\n| Edge cases | Empty sensor channel = alarm: system behaviour on an open sensor checked |\n| Root cause analysis | Two defects with overlapping symptoms separated: unconnected sensor (OVER_H) and rectifier diode soldering (LOW.V) |\n| Working with hardware | Reading the board, measuring resistance and voltage, understanding the NTC divider and ADC |\n| Documentation | The case is written up as a bug report and test cases |"
+      },
+      "images": []
+    },
+    {
+      "uk": {
+        "title": "Висновки",
+        "body": "- Симптом OVER_H вказував на перегрів, але справжня причина була в обриві кола датчика.\n- Після усунення першого дефекту LOW.V лишилась: одна несправність маскувала іншу, тому кожен симптом перевірявся окремо.\n- Тимчасовий обхід (резистор) використано лише для підтвердження гіпотези і прибрано після виправлення.\n- Для прошивки такого пристрою варто розрізняти «обрив датчика» і «перегрів» окремими кодами помилок: це спростило б діагностику."
+      },
+      "en": {
+        "title": "Conclusions",
+        "body": "- The OVER_H symptom pointed to overheating, but the real cause was an open sensor circuit.\n- After the first defect was fixed, LOW.V remained: one fault masked another, so each symptom was checked separately.\n- The temporary workaround (resistor) was used only to confirm the hypothesis and removed after the fix.\n- Firmware for such a device should distinguish “open sensor” and “overheat” with separate error codes: this would simplify diagnostics."
+      },
+      "images": []
+    }
+  ]
+}
