@@ -1,0 +1,151 @@
+{
+  "id": "led-driver",
+  "hero": "cases/led-driver/images/09_working.jpg",
+  "uk": {
+    "tag": "Hardware troubleshooting · Embedded QA · реальний пристрій",
+    "title": "Діагностика й ремонт LED-драйвера RGB+CCT світильника",
+    "summary": "Стельовий RGB+CCT світильник з ІЧ-пультом після ввімкнення світив тьмяно, а один режим не працював. Причина — 2 обірвані світлодіоди 2835 у послідовному ланцюжку теплого білого каналу (Y). Їх локалізовано поелементною перевіркою, обійдено перемичками та ізольовано епоксидною смолою. Регресійна перевірка всіх режимів пройдена.",
+    "heroCaption": "Після ремонту: канал Y світить рівно",
+    "badges": "Тип робіт: апаратна діагностика, fault isolation, ремонт, верифікація\nІнструменти: мультиметр, джерело 8 В, паяльник, епоксидна смола, маркер\nSeverity: Major\nРезультат: усі режими працюють ✅"
+  },
+  "en": {
+    "tag": "Hardware troubleshooting · Embedded QA · real device",
+    "title": "RGB+CCT ceiling light LED driver diagnostics and repair",
+    "summary": "An RGB+CCT ceiling light with an IR remote shone dimly after power-on, and one mode did not work. The cause was 2 open-circuit 2835 LEDs in the series string of the warm white channel (Y). They were located by checking each LED, bypassed with jumpers and insulated with epoxy. Regression check of all modes passed.",
+    "heroCaption": "After the repair: channel Y lights evenly",
+    "badges": "Work type: hardware diagnostics, fault isolation, repair, verification\nTools: multimeter, 8 V source, soldering iron, epoxy, marker\nSeverity: Major\nResult: all modes work ✅"
+  },
+  "sections": [
+    {
+      "uk": {
+        "title": "Об'єкт тестування",
+        "body": "Пристрій складається з двох частин: неізольованого AC/DC LED-драйвера WATT на 5 каналів і круглої алюмінієвої LED-плати FY-L8295.\n\n| Параметр | Значення |\n| Вхід | AC 175–265 В, 50/60 Гц |\n| Вихід (білі канали) | DC 60–120 В, 220 мА ±5% |\n| Потужність | (18–36) Вт × 2, PF = 0,5 |\n| Дата виробництва | 2021-12-13 |\n| Керування | МК U7 (SOP-14) + ІЧ-приймач IR1, пульт |\n| Силова частина | 5 × BP2956 (неізольовані buck-драйвери сталого струму) |\n| Вхідні кола | X2-конденсатор 0,1 мкФ 275 VAC, запобіжник, діодний міст S2M, електроліт 400 В 22 мкФ |\n| Живлення МК | гасильні резистори 56 кОм, стабілітрон ZD1, конденсатор C2 (10 В 220 мкФ) |\n| Роз'єм до LED-плати | 6 контактів: +, G, R, B, Y, W |\n| LED-плата | W і Y — SMD 2835 під лінзами, послідовні ланцюжки; RGB — SMD 5050 з резисторами 160 Ом / 1,2 кОм / 240 Ом |"
+      },
+      "en": {
+        "title": "Device under test",
+        "body": "The device has two parts: a non-isolated 5-channel WATT AC/DC LED driver and a round aluminium LED board FY-L8295.\n\n| Parameter | Value |\n| Input | AC 175–265 V, 50/60 Hz |\n| Output (white channels) | DC 60–120 V, 220 mA ±5% |\n| Power | (18–36) W × 2, PF = 0.5 |\n| Manufacture date | 2021-12-13 |\n| Control | MCU U7 (SOP-14) + IR receiver IR1, remote |\n| Power stage | 5 × BP2956 (non-isolated constant-current buck drivers) |\n| Input circuits | X2 capacitor 0.1 µF 275 VAC, fuse, S2M bridge rectifier, 400 V 22 µF electrolytic |\n| MCU supply | 56 kΩ dropping resistors, Zener ZD1, capacitor C2 (10 V 220 µF) |\n| Connector to LED board | 6 pins: +, G, R, B, Y, W |\n| LED board | W and Y — SMD 2835 under lenses, series strings; RGB — SMD 5050 with 160 Ω / 1.2 kΩ / 240 Ω resistors |"
+      },
+      "images": [
+        {
+          "src": "cases/led-driver/images/01_overview.jpg",
+          "uk": "Драйвер у розібраному корпусі, вхідні дроти L/N",
+          "en": "Driver in the opened case, L/N input wires"
+        },
+        {
+          "src": "cases/led-driver/images/02_label.jpg",
+          "uk": "Маркування: AC 175–265 В, DC 60–120 В 220 мА, (18–36)×2 Вт",
+          "en": "Label: AC 175–265 V, DC 60–120 V 220 mA, (18–36)×2 W"
+        },
+        {
+          "src": "cases/led-driver/images/03_driver_top.jpg",
+          "uk": "Верхній бік: 5 каналів BP2956, МК U7, ІЧ-приймач IR1, конденсатор 400 В 22 мкФ",
+          "en": "Top side: 5 BP2956 channels, MCU U7, IR receiver IR1, 400 V 22 µF capacitor"
+        },
+        {
+          "src": "cases/led-driver/images/04_driver_bottom.jpg",
+          "uk": "Нижній бік: сліди попередніх перепаювань біля центру плати",
+          "en": "Bottom side: traces of earlier resoldering near the centre"
+        }
+      ]
+    },
+    {
+      "uk": {
+        "title": "Баг-репорт",
+        "body": "| Поле | Значення |\n| ID | LED-001 |\n| Заголовок | Канал Y (теплий білий) світить тьмяно, режим теплого світла не працює |\n| Компонент | LED-плата FY-L8295, ланцюжок Y |\n| Severity | Major: втрачено одну з основних функцій, решта режимів працює |\n| Priority | High |\n| Середовище | Мережа 230 В, керування з ІЧ-пульта |\n| Передумови | Раніше кілька разів замінювався C2 (10 В 220 мкФ) у колі живлення МК |\n\n**Кроки відтворення**\n\n1. Подати живлення на світильник.\n2. Пультом по черзі перемкнути всі режими: W, Y, суміш W+Y, R, G, B.\n3. Візуально оцінити кожен світлодіод.\n\n**Очікуваний результат:** у кожному режимі всі світлодіоди відповідного каналу світять з однаковою яскравістю.\n**Фактичний результат:** у режимі Y група світлодіодів світить тьмяно, один світлодіод групи не світить зовсім. Інші режими працюють."
+      },
+      "en": {
+        "title": "Bug report",
+        "body": "| Field | Value |\n| ID | LED-001 |\n| Title | Channel Y (warm white) is dim, the warm light mode does not work |\n| Component | LED board FY-L8295, string Y |\n| Severity | Major: one of the main functions is lost, other modes work |\n| Priority | High |\n| Environment | 230 V mains, IR remote control |\n| Preconditions | C2 (10 V 220 µF) in the MCU supply had been replaced several times before |\n\n**Steps to reproduce**\n\n1. Power the light.\n2. Use the remote to switch through all modes: W, Y, W+Y mix, R, G, B.\n3. Visually check every LED.\n\n**Expected result:** in every mode all LEDs of the channel light with equal brightness.\n**Actual result:** in mode Y a group of LEDs is dim and one LED of the group does not light at all. Other modes work."
+      },
+      "images": []
+    },
+    {
+      "uk": {
+        "title": "Хід діагностики",
+        "body": "Дефект локалізовано за п'ять кроків: від системи в цілому до одного компонента.\n\n1. **Огляд драйвера.** Розібрав корпус, сфотографував обидві сторони плати й ідентифікував вузли: вхідний фільтр, випрямляч, коло живлення МК, 5 каналів BP2956. Слідів пробою не знайшов.\n2. **Ізоляція канального дефекту.** Перевірив усі режими пультом. Несправний лише Y, тобто МК, ІЧ-керування та інші канали працюють.\n3. **Звуження до групи елементів.** У режимі Y маркером позначив тьмяні світлодіоди та той, що не світить зовсім.\n4. **Поелементна перевірка.** На знеструмленій платі подав 8 В на кожен світлодіод Y та прозвонив мультиметром. Знайшов 2 непрацездатні (обрив), усі інші світлодіоди Y справні.\n5. **Підтвердження гіпотези.** Зашунтував дефектні світлодіоди перемичками й увімкнув живлення. Канал Y засвітився рівно.\n\n| Гіпотеза | Як перевірено | Результат |\n| Збій живлення МК (C2, ZD1, гасильні резистори) | Робота інших режимів і пульта | Відхилено: МК керує всіма каналами |\n| Несправний драйвер каналу Y (BP2956) | Шунтування дефектних LED і повторне ввімкнення | Відхилено: після шунтування канал працює |\n| Обрив LED у послідовному ланцюжку Y | Поелементна перевірка 8 В і прозвонка | Підтверджено: 2 світлодіоди з обривом |"
+      },
+      "en": {
+        "title": "Diagnostics",
+        "body": "The defect was isolated in five steps: from the whole system down to one component.\n\n1. **Driver inspection.** Opened the case, photographed both sides of the board and identified the blocks: input filter, rectifier, MCU supply, 5 BP2956 channels. No signs of breakdown.\n2. **Channel defect isolation.** Checked all modes with the remote. Only Y is faulty, so the MCU, IR control and other channels work.\n3. **Narrowing to a group.** In mode Y marked the dim LEDs and the one that does not light at all.\n4. **Per-component check.** With the board unpowered, applied 8 V to each Y LED and checked continuity with a multimeter. Found 2 open LEDs, all other Y LEDs are good.\n5. **Hypothesis confirmation.** Bypassed the faulty LEDs with jumpers and powered on. Channel Y lit evenly.\n\n| Hypothesis | How checked | Result |\n| MCU supply fault (C2, ZD1, dropping resistors) | Other modes and the remote work | Rejected: the MCU controls all channels |\n| Faulty channel Y driver (BP2956) | Bypassing the faulty LEDs and powering on again | Rejected: the channel works after bypassing |\n| Open LED in series string Y | Per-LED 8 V check and continuity test | Confirmed: 2 open LEDs |"
+      },
+      "images": [
+        {
+          "src": "cases/led-driver/images/05_led_marked.jpg",
+          "uk": "Крок 3: тьмяні світлодіоди Y позначені маркером",
+          "en": "Step 3: dim Y LEDs marked"
+        },
+        {
+          "src": "cases/led-driver/images/06_led_found.jpg",
+          "uk": "Крок 4: знята лінза, під нею SMD 2835 з обривом",
+          "en": "Step 4: lens removed, open SMD 2835 underneath"
+        }
+      ]
+    },
+    {
+      "uk": {
+        "title": "Тест-кейси",
+        "body": "| ID | Перевірка | Кроки | Очікуваний результат |\n| TC-01 | Увімкнення | Подати 230 В | Світильник вмикається, ІЧ-пульт реагує |\n| TC-02 | Режим W | Вибрати холодний білий | Усі W-світлодіоди світять рівно |\n| TC-03 | Режим Y | Вибрати теплий білий | Усі Y-світлодіоди світять рівно |\n| TC-04 | Режим W+Y | Вибрати змішане світло | Обидва канали світять одночасно |\n| TC-05 | Режими R, G, B | Перемкнути кольори | Кожен RGB-світлодіод 5050 світить заданим кольором |\n| TC-06 | Перевірка LED | 8 В на кожен Y-світлодіод (плата знеструмлена) | Справний світлодіод світиться |\n| TC-07 | Ізоляція | Огляд перемичок після заливки смолою | Немає відкритого металу, смола повністю застигла |"
+      },
+      "en": {
+        "title": "Test cases",
+        "body": "| ID | Check | Steps | Expected result |\n| TC-01 | Power-on | Apply 230 V | The light turns on, the IR remote responds |\n| TC-02 | Mode W | Select cold white | All W LEDs light evenly |\n| TC-03 | Mode Y | Select warm white | All Y LEDs light evenly |\n| TC-04 | Mode W+Y | Select mixed light | Both channels light together |\n| TC-05 | Modes R, G, B | Switch colours | Each 5050 RGB LED lights in the selected colour |\n| TC-06 | LED check | 8 V on each Y LED (board unpowered) | A good LED lights |\n| TC-07 | Insulation | Inspect jumpers after epoxy | No exposed metal, epoxy fully cured |"
+      },
+      "images": []
+    },
+    {
+      "uk": {
+        "title": "Виправлення",
+        "body": "Два несправні світлодіоди обійдено дротяними перемичками, ланцюжок Y скоротився на 2 елементи. Драйвер BP2956 тримає сталий струм 220 мА в діапазоні 60–120 В, тому коротший ланцюжок працює в межах специфікації.\n\n- Перемички запаяно паралельно до контактних площадок несправних світлодіодів. Самі світлодіоди залишено на платі.\n- Під час роботи на перемичках 60–120 В, тому їх повністю покрито епоксидною смолою, щоб виключити контакт із металевим корпусом і кріпленням.\n- Перед роботою з драйвером розряджено конденсатор 400 В 22 мкФ. Плата не має гальванічної розв'язки: під напругою всі її точки перебувають під мережевим потенціалом."
+      },
+      "en": {
+        "title": "Fix",
+        "body": "The two faulty LEDs were bypassed with wire jumpers, shortening string Y by 2 elements. The BP2956 driver holds a constant 220 mA over 60–120 V, so the shorter string works within spec.\n\n- Jumpers were soldered in parallel to the pads of the faulty LEDs. The LEDs themselves were left on the board.\n- The jumpers carry 60–120 V in operation, so they were fully covered with epoxy to prevent contact with the metal housing and mounting.\n- The 400 V 22 µF capacitor was discharged before working on the driver. The board has no galvanic isolation: when powered, every point is at mains potential."
+      },
+      "images": [
+        {
+          "src": "cases/led-driver/images/07_jumper.jpg",
+          "uk": "Перемичка паралельно дефектному світлодіоду",
+          "en": "Jumper in parallel with the faulty LED"
+        },
+        {
+          "src": "cases/led-driver/images/08_epoxy.jpg",
+          "uk": "Перемичка ізольована епоксидною смолою",
+          "en": "Jumper insulated with epoxy"
+        }
+      ]
+    },
+    {
+      "uk": {
+        "title": "Верифікація і регресія",
+        "body": "Після ремонту всі режими світильника працюють, дефект LED-001 закрито.\n\n| ID | До ремонту | Після ремонту |\n| TC-01 | Pass | Pass |\n| TC-02 | Pass | Pass |\n| TC-03 | Fail: тьмяне світло, 1 LED не світить | Pass |\n| TC-04 | Fail: канал Y не працює | Pass |\n| TC-05 | Pass | Pass |\n| TC-06 | Fail: 2 LED з обривом | — (обійдено перемичками) |\n| TC-07 | — | Pass |\n\nРегресія: ремонт чіпав лише ланцюжок Y, але повторно пройдено всі режими, щоб виключити побічний вплив пайки на сусідні доріжки."
+      },
+      "en": {
+        "title": "Verification and regression",
+        "body": "After the repair all modes work, defect LED-001 is closed.\n\n| ID | Before | After |\n| TC-01 | Pass | Pass |\n| TC-02 | Pass | Pass |\n| TC-03 | Fail: dim light, 1 LED off | Pass |\n| TC-04 | Fail: channel Y does not work | Pass |\n| TC-05 | Pass | Pass |\n| TC-06 | Fail: 2 open LEDs | — (bypassed with jumpers) |\n| TC-07 | — | Pass |\n\nRegression: the repair touched only string Y, but all modes were re-run to rule out side effects of soldering on adjacent traces."
+      },
+      "images": []
+    },
+    {
+      "uk": {
+        "title": "Першопричина і ризики",
+        "body": "Першопричина — деградація світлодіодів 2835 до обриву. Ймовірний фактор — перегрів; це гіпотеза, температуру не вимірював. Повторні відмови C2 у колі живлення МК — окремий, імовірно пов'язаний тепловий симптом.\n\n| Ризик | Наслідок | Захід |\n| Відмова інших старих LED у ланцюжку | Канал знову вимикається | Запас світлодіодів 2835 такої самої напруги та кольору |\n| Повторна відмова C2 10 В | Світильник не стартує | Заміна на 25 В 105 °C Low ESR |\n| Перегрів у зібраному світильнику | Прискорена деградація LED і електролітів | Щільне прилягання плати до основи, відкриті вентиляційні щілини |\n| Робота з неізольованим драйвером | Ураження струмом | Вимірювання під напругою лише через роздільний трансформатор |\n\n**Подальші дії**\n\n- Виміряти пряму напругу робочого Y-світлодіода, щоб підібрати заміну 2835 (3, 6 або 9 В)\n- Замінити перемички новими світлодіодами\n- Замінити C2 на конденсатор 25 В 105 °C"
+      },
+      "en": {
+        "title": "Root cause and risks",
+        "body": "Root cause: degradation of the 2835 LEDs to open circuit. Likely factor: overheating; this is a hypothesis, temperature was not measured. Repeated failures of C2 in the MCU supply are a separate, probably related thermal symptom.\n\n| Risk | Impact | Mitigation |\n| Failure of other old LEDs in the string | The channel goes off again | Spare 2835 LEDs of the same voltage and colour |\n| Repeated failure of 10 V C2 | The light does not start | Replace with 25 V 105 °C Low ESR |\n| Overheating in the assembled light | Faster degradation of LEDs and electrolytics | Tight board-to-base contact, open vent slots |\n| Working with a non-isolated driver | Electric shock | Live measurements only through an isolation transformer |\n\n**Next steps**\n\n- Measure the forward voltage of a working Y LED to choose a 2835 replacement (3, 6 or 9 V)\n- Replace the jumpers with new LEDs\n- Replace C2 with a 25 V 105 °C capacitor"
+      },
+      "images": []
+    },
+    {
+      "uk": {
+        "title": "Навички",
+        "body": "| Область | Що продемонстровано |\n| QA | Баг-репорт зі severity/priority, тест-кейси, матриця «до/після», регресійне тестування |\n| Локалізація дефекту | Звуження від системи до каналу, групи та окремого компонента; перевірка і відхилення гіпотез |\n| Embedded / електроніка | Читання плати без схеми, ідентифікація МК, ІЧ-приймача, драйверів сталого струму, кола живлення |\n| Вимірювання | Прозвонка мультиметром, перевірка світлодіодів зовнішнім джерелом |\n| Монтаж | Пайка на алюмінієвій платі, ізоляція епоксидною смолою |\n| Безпека | Робота з неізольованим джерелом, розряджання високовольтного конденсатора |\n| Документування | Фотофіксація стану «до/після», розмітка дефектних елементів на платі |"
+      },
+      "en": {
+        "title": "Skills",
+        "body": "| Area | What it shows |\n| QA | Bug report with severity/priority, test cases, before/after matrix, regression testing |\n| Defect isolation | Narrowing from system to channel, group and single component; testing and rejecting hypotheses |\n| Embedded / electronics | Reading a board without a schematic, identifying the MCU, IR receiver, constant-current drivers, supply circuit |\n| Measurement | Continuity testing with a multimeter, checking LEDs with an external source |\n| Assembly | Soldering on an aluminium board, epoxy insulation |\n| Safety | Working with a non-isolated supply, discharging a high-voltage capacitor |\n| Documentation | Before/after photos, marking faulty components on the board |"
+      },
+      "images": []
+    }
+  ]
+}
