@@ -313,6 +313,15 @@
     "cert-google-ai-content.title": "AI for Content Creation",
     "cert-google-ai-content.meta": "Google · Coursera · 22.12.2026",
     "cert-google-ai-content.note": "An online course authorized by Google: using AI for content creation. The certificate can be verified on Coursera.",
+    "cert-google-ai-app.title": "AI for App Building",
+    "cert-google-ai-app.meta": "Google · Coursera · 23.12.2026",
+    "cert-google-ai-app.note": "An online course authorized by Google: using AI to build apps. The certificate can be verified on Coursera.",
+    "cert-credly-app-building.title": "Google AI for App Building — badge",
+    "cert-credly-app-building.meta": "Coursera · Credly · 23.12.2026",
+    "cert-credly-app-building.note": "Credly digital badge: vibe coding (generating working code from natural language), finding tasks to automate, building web apps, common vibe-coding pitfalls.",
+    "cert-credly-data-analysis.title": "Google AI for Data Analysis — badge",
+    "cert-credly-data-analysis.meta": "Coursera · Credly · 23.12.2026",
+    "cert-credly-data-analysis.note": "Credly digital badge: cleaning, analysing and visualising data with AI, structuring messy data, spreadsheet formulas from natural-language prompts, business metrics.",
     "lab-5.title": "Electronics Bench",
     "lab-5.desc": "Soldering station, multimeter, oscilloscope and a FNIRSI LCR-P1 component tester: soldering, measurements and board diagnostics."
   }

@@ -313,6 +313,15 @@
     "cert-google-ai-content.title": "AI for Content Creation",
     "cert-google-ai-content.meta": "Google · Coursera · 22.12.2026",
     "cert-google-ai-content.note": "Онлайн-курс, авторизований Google: використання AI для створення контенту. Сертифікат можна перевірити на Coursera.",
+    "cert-google-ai-app.title": "AI for App Building",
+    "cert-google-ai-app.meta": "Google · Coursera · 23.12.2026",
+    "cert-google-ai-app.note": "Онлайн-курс, авторизований Google: використання AI для створення застосунків. Сертифікат можна перевірити на Coursera.",
+    "cert-credly-app-building.title": "Google AI for App Building — бейдж",
+    "cert-credly-app-building.meta": "Coursera · Credly · 23.12.2026",
+    "cert-credly-app-building.note": "Цифровий бейдж Credly: vibe coding (генерування робочого коду природною мовою), пошук задач для автоматизації, створення вебзастосунків, типові помилки vibe coding.",
+    "cert-credly-data-analysis.title": "Google AI for Data Analysis — бейдж",
+    "cert-credly-data-analysis.meta": "Coursera · Credly · 23.12.2026",
+    "cert-credly-data-analysis.note": "Цифровий бейдж Credly: очищення, аналіз і візуалізація даних за допомогою AI, перетворення неструктурованих даних, формули для таблиць з природномовних запитів, бізнес-метрики.",
     "lab-5.title": "Electronics Bench",
     "lab-5.desc": "Паяльна станція, мультиметр, осцилограф, тестер компонентів FNIRSI LCR-P1: пайка, вимірювання та діагностика плат."
   }
