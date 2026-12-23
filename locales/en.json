@@ -298,6 +298,9 @@
     "cert-epam-it-marathon.title": "IT Marathon 6.0",
     "cert-epam-it-marathon.meta": "EPAM · 40 hours · 19.10–06.11.2026",
     "cert-epam-it-marathon.note": "A full software development cycle program: requirements analysis, UX/UI design, architecture, development, software testing, cloud deployment. Diploma ID: ITM261593.",
+    "cert-google-ai-professional.title": "Google AI Professional Certificate",
+    "cert-google-ai-professional.meta": "Google · Coursera · 8 courses · 23.12.2026",
+    "cert-google-ai-professional.note": "A Google Professional Certificate of 8 courses: AI Fundamentals, Brainstorming and Planning, Research and Insights, Writing and Communicating, Content Creation, Data Analysis, App Building, App Deployment. 20+ artifacts built with AI and a custom AI solution built with vibe coding. The certificate can be verified on Coursera.",
     "cert-google-ai-fundamentals.title": "AI Fundamentals",
     "cert-google-ai-fundamentals.meta": "Google · Coursera · 09.12.2026",
     "cert-google-ai-fundamentals.note": "An online course authorized by Google: artificial intelligence fundamentals. The certificate can be verified on Coursera.",
@@ -322,6 +325,9 @@
     "cert-credly-data-analysis.title": "Google AI for Data Analysis — badge",
     "cert-credly-data-analysis.meta": "Coursera · Credly · 23.12.2026",
     "cert-credly-data-analysis.note": "Credly digital badge: cleaning, analysing and visualising data with AI, structuring messy data, spreadsheet formulas from natural-language prompts, business metrics.",
+    "cert-google-ai-deploy.title": "AI for App Deployment",
+    "cert-google-ai-deploy.meta": "Google · Coursera · 23.12.2026",
+    "cert-google-ai-deploy.note": "An online course authorized by Google: using AI to deploy apps. The certificate can be verified on Coursera.",
     "lab-5.title": "Electronics Bench",
     "lab-5.desc": "Soldering station, multimeter, oscilloscope and a FNIRSI LCR-P1 component tester: soldering, measurements and board diagnostics."
   }

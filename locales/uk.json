@@ -298,6 +298,9 @@
     "cert-epam-it-marathon.title": "IT Marathon 6.0",
     "cert-epam-it-marathon.meta": "EPAM · 40 год · 19.10–06.11.2026",
     "cert-epam-it-marathon.note": "Програма за повним циклом розробки: аналіз вимог, UX/UI-дизайн, архітектура, розробка, тестування програмного забезпечення, розгортання в хмарі. Diploma ID: ITM261593.",
+    "cert-google-ai-professional.title": "Google AI Professional Certificate",
+    "cert-google-ai-professional.meta": "Google · Coursera · 8 курсів · 23.12.2026",
+    "cert-google-ai-professional.note": "Професійний сертифікат Google з 8 курсів: AI Fundamentals, Brainstorming and Planning, Research and Insights, Writing and Communicating, Content Creation, Data Analysis, App Building, App Deployment. Понад 20 робіт, створених з AI, і власне AI-рішення, зроблене через vibe coding. Сертифікат можна перевірити на Coursera.",
     "cert-google-ai-fundamentals.title": "AI Fundamentals",
     "cert-google-ai-fundamentals.meta": "Google · Coursera · 09.12.2026",
     "cert-google-ai-fundamentals.note": "Онлайн-курс, авторизований Google: основи штучного інтелекту. Сертифікат можна перевірити на Coursera.",
@@ -322,6 +325,9 @@
     "cert-credly-data-analysis.title": "Google AI for Data Analysis — бейдж",
     "cert-credly-data-analysis.meta": "Coursera · Credly · 23.12.2026",
     "cert-credly-data-analysis.note": "Цифровий бейдж Credly: очищення, аналіз і візуалізація даних за допомогою AI, перетворення неструктурованих даних, формули для таблиць з природномовних запитів, бізнес-метрики.",
+    "cert-google-ai-deploy.title": "AI for App Deployment",
+    "cert-google-ai-deploy.meta": "Google · Coursera · 23.12.2026",
+    "cert-google-ai-deploy.note": "Онлайн-курс, авторизований Google: використання AI для розгортання застосунків. Сертифікат можна перевірити на Coursera.",
     "lab-5.title": "Electronics Bench",
     "lab-5.desc": "Паяльна станція, мультиметр, осцилограф, тестер компонентів FNIRSI LCR-P1: пайка, вимірювання та діагностика плат."
   }
